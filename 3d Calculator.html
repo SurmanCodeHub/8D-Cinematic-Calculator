@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8D Cinematic Calculator - Surman Code Hub</title>
+    <!-- Sci-Fi aur Tech Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #03030d;
+            --neon-blue: #00f3ff;
+            --neon-purple: #b500ff;
+            --neon-orange: #ff5500;
+            --text-glow: 0 0 10px rgba(0, 243, 255, 0.6), 0 0 20px rgba(0, 243, 255, 0.4), 0 0 30px rgba(0, 243, 255, 0.2);
+            --movie-glow: 0 0 20px rgba(181, 0, 255, 0.8), 0 0 40px rgba(181, 0, 255, 0.4);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(circle at 50% 50%, rgba(20, 10, 45, 0.6) 0%, transparent 70%),
+                radial-gradient(circle at 20% 30%, rgba(0, 243, 255, 0.15) 0%, transparent 40%);
+            font-family: 'Orbitron', sans-serif;
+            min-height: 100vh;
+            overflow: hidden;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            perspective: 1000px;
+        }
+
+        /* Digital Matrix Background Effect */
+        .bg-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+            background-size: 100% 4px, 6px 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Cinematic Intro Container */
+        .intro-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            animation: fadeOutIntro 1s forwards 5s; /* 5 seconds baad intro fade out hoga */
+        }
+
+        /* Blockbuster Movie Fly-In Animation */
+        .brand-logo {
+            font-size: 4rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            color: #fff;
+            letter-spacing: 12px;
+            text-align: center;
+            text-shadow: var(--movie-glow);
+            opacity: 0;
+            transform: scale(0.1) translateZ(-1000px);
+            filter: blur(20px);
+            animation: movieFlyIn 2s cubic-bezier(0.1, 1, 0.1, 1) forwards 0.5s;
+        }
+
+        .brand-logo span {
+            color: var(--neon-blue);
+            text-shadow: var(--text-glow);
+        }
+
+        /* Founder & CEO Animated Text */
+        .credits {
+            margin-top: 20px;
+            font-family: 'Rajdhani', sans-serif;
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: fadeInUpCredits 1.5s ease-out forwards 2.5s;
+        }
+
+        .credits .role {
+            font-size: 1.1rem;
+            color: #8a99ad;
+            font-weight: 500;
+        }
+
+        .credits .name {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #ffffff;
+            margin-top: 5px;
+            display: block;
+            letter-spacing: 6px;
+            background: linear-gradient(45deg, #fff, var(--neon-blue), var(--neon-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 30px rgba(181, 0, 255, 0.5);
+            animation: textPulse 2s infinite alternate 4s;
+        }
+
+        /* 8D Futuristic Calculator Styling */
+        .calculator-box {
+            background: rgba(6, 6, 20, 0.65);
+            border: 2px solid rgba(0, 243, 255, 0.2);
+            border-radius: 24px;
+            padding: 30px;
+            width: 380px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.8), 
+                        inset 0 0 20px rgba(0, 243, 255, 0.1);
+            z-index: 5;
+            transform: rotateX(10deg) rotateY(-5deg) scale(0.9);
+            opacity: 0;
+            filter: blur(10px);
+            animation: revealCalc 1.5s cubic-bezier(0.1, 1, 0.1, 1) forwards 5.5s;
+            transition: transform 0.5s ease;
+        }
+
+        .calculator-box:hover {
+            transform: rotateX(5deg) rotateY(-2deg) scale(1);
+            border-color: rgba(0, 243, 255, 0.5);
+            box-shadow: 0 25px 60px rgba(0, 243, 255, 0.15), inset 0 0 30px rgba(0, 243, 255, 0.15);
+        }
+
+        /* Calc Screen */
+        .screen {
+            background: rgba(2, 2, 8, 0.8);
+            border: 1px solid rgba(181, 0, 255, 0.3);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: right;
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 15px rgba(0, 0, 0, 0.9);
+        }
+
+        .screen::before {
+            content: "CODE CALC 8D";
+            position: absolute;
+            top: 8px;
+            left: 12px;
+            font-size: 0.65rem;
+            color: var(--neon-blue);
+            letter-spacing: 2px;
+            opacity: 0.7;
+        }
+
+        .history {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.4);
+            min-height: 24px;
+            margin-bottom: 5px;
+            font-family: 'Rajdhani', sans-serif;
+            letter-spacing: 1px;
+        }
+
+        .output {
+            font-size: 2.5rem;
+            color: #ffffff;
+            font-weight: 700;
+            overflow-x: auto;
+            white-space: nowrap;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+        }
+
+        /* Buttons Grid */
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+        }
+
+        button {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: #fff;
+            padding: 18px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            font-family: 'Orbitron', sans-serif;
+            border-radius: 14px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Neon Hover & Active States */
+        button:hover {
+            background: rgba(0, 243, 255, 0.1);
+            border-color: var(--neon-blue);
+            color: var(--neon-blue);
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.4);
+            transform: translateY(-2px);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        /* Operators Special Colors */
+        button.operator {
+            color: var(--neon-purple);
+            border-color: rgba(181, 0, 255, 0.2);
+        }
+        button.operator:hover {
+            background: rgba(181, 0, 255, 0.15);
+            border-color: var(--neon-purple);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(181, 0, 255, 0.5);
+        }
+
+        /* Clear & Equal Special Buttons */
+        button.clear {
+            color: var(--neon-orange);
+            border-color: rgba(255, 85, 0, 0.2);
+        }
+        button.clear:hover {
+            background: rgba(255, 85, 0, 0.15);
+            border-color: var(--neon-orange);
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 85, 0, 0.5);
+        }
+
+        button.equal {
+            grid-column: span 2;
+            background: linear-gradient(45deg, var(--neon-blue), var(--neon-purple));
+            border: none;
+            color: #fff;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+        button.equal:hover {
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.6);
+            color: #fff;
+            letter-spacing: 2px;
+        }
+
+        /* Small Watermark after intro settles */
+        .footer-watermark {
+            position: absolute;
+            bottom: 20px;
+            font-family: 'Rajdhani', sans-serif;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.3);
+            letter-spacing: 2px;
+            opacity: 0;
+            animation: fadeIn 1s forwards 6s;
+        }
+
+        /* --- ANIMATIONS KEYFRAMES --- */
+        @keyframes movieFlyIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.1) translateZ(-1000px);
+                filter: blur(20px);
+                letter-spacing: 40px;
+            }
+            50% {
+                opacity: 1;
+                filter: blur(0px);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateZ(0);
+                filter: blur(0px);
+                letter-spacing: 12px;
+            }
+        }
+
+        @keyframes fadeInUpCredits {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes textPulse {
+            to {
+                text-shadow: 0 0 40px rgba(0, 243, 255, 0.8), 0 0 20px rgba(181, 0, 255, 0.8);
+            }
+        }
+
+        @keyframes fadeOutIntro {
+            to {
+                opacity: 0;
+                visibility: hidden;
+                transform: scale(1.2);
+            }
+        }
+
+        @keyframes revealCalc {
+            to {
+                opacity: 1;
+                filter: blur(0px);
+                transform: rotateX(10deg) rotateY(-5deg) scale(1);
+            }
+        }
+
+        @keyframes fadeIn {
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Grid lines effect background -->
+    <div class="bg-lines"></div>
+
+    <!-- 1. Cinematic Entry Intro -->
+    <div class="intro-container">
+        <h1 class="brand-logo">SURMAN<br><span>CODE HUB</span></h1>
+        <div class="credits">
+            <div class="role">Founder & CEO | Lead Developer</div>
+            <div class="name">Vishal Khurana</div>
+        </div>
+    </div>
+
+    <!-- 2. Unique Style Functional Calculator -->
+    <div class="calculator-box">
+        <div class="screen">
+            <div class="history" id="history"></div>
+            <div class="output" id="output">0</div>
+        </div>
+        <div class="buttons">
+            <button class="clear" onclick="clearScreen()">AC</button>
+            <button class="operator" onclick="appendValue('/')">/</button>
+            <button class="operator" onclick="appendValue('*')">×</button>
+            <button class="operator" onclick="deleteLast()">DEL</button>
+            
+            <button onclick="appendValue('7')">7</button>
+            <button onclick="appendValue('8')">8</button>
+            <button onclick="appendValue('9')">9</button>
+            <button class="operator" onclick="appendValue('-')">-</button>
+            
+            <button onclick="appendValue('4')">4</button>
+            <button onclick="appendValue('5')">5</button>
+            <button onclick="appendValue('6')">6</button>
+            <button class="operator" onclick="appendValue('+')">+</button>
+            
+            <button onclick="appendValue('1')">1</button>
+            <button onclick="appendValue('2')">2</button>
+            <button onclick="appendValue('3')">3</button>
+            <button onclick="appendValue('.')">.</button>
+            
+            <button onclick="appendValue('0')">0</button>
+            <button class="equal" onclick="calculateResult()">=</button>
+        </div>
+    </div>
+
+    <!-- Small footer tag -->
+    <div class="footer-watermark">SURMAN CODE HUB &copy; 2026</div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        const outputScreen = document.getElementById('output');
+        const historyScreen = document.getElementById('history');
+        let currentInput = '';
+        let calculationDone = false;
+
+        function appendValue(value) {
+            if (calculationDone) {
+                // Agar result pehle se aa chuka hai aur number dabaya toh naya shuru hoga
+                if (!isNaN(value) || value === '.') {
+                    currentInput = value;
+                } else {
+                    currentInput = outputScreen.innerText + value;
+                }
+                calculationDone = false;
+            } else {
+                if (currentInput === '0' && value !== '.') {
+                    currentInput = value;
+                } else {
+                    currentInput += value;
+                }
+            }
+            updateScreen();
+        }
+
+        function clearScreen() {
+            currentInput = '0';
+            historyScreen.innerText = '';
+            calculationDone = false;
+            updateScreen();
+        }
+
+        function deleteLast() {
+            if (currentInput.length > 1 && !calculationDone) {
+                currentInput = currentInput.slice(0, -1);
+            } else {
+                currentInput = '0';
+            }
+            updateScreen();
+        }
+
+        function calculateResult() {
+            try {
+                if (currentInput === '' || calculationDone) return;
+                
+                let expression = currentInput;
+                // Displaying clean expression in history
+                historyScreen.innerText = expression + ' =';
+                
+                // Safe Evaluation using Function constructor
+                let result = new Function('return ' + expression)();
+                
+                // Decimal management
+                if (result % 1 !== 0) {
+                    result = parseFloat(result.toFixed(4));
+                }
+                
+                currentInput = result.toString();
+                outputScreen.innerText = currentInput;
+                calculationDone = true;
+            } catch (error) {
+                outputScreen.innerText = 'ERROR';
+                currentInput = '0';
+                calculationDone = true;
+            }
+        }
+
+        function updateScreen() {
+            outputScreen.innerText = currentInput || '0';
+        }
+
+        // Add standard sound/glow effect dynamically on clicks
+        const buttons = document.querySelectorAll('button');
+        buttons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Haptic feedback dummy/Visual effect expansion can be handled here
+                btn.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    btn.style.transform = 'none';
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
